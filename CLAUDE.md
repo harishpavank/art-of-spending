@@ -31,7 +31,6 @@ There is no test framework set up yet.
 
 ## Known issues (intentional, part of the course)
 
-- `amount` is stored as a **string**, both in the seed data and from the form input. So the `reduce` totals do string concatenation instead of addition, and the summary cards show wrong numbers.
 - The seed entry "Freelance Work" has `type: "expense"` but `category: "salary"`, which looks like it should be income.
 - There's no delete or edit for transactions.
 
