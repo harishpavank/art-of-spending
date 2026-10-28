@@ -22,12 +22,36 @@ There is no test framework set up yet.
 
 - Plain JavaScript (JSX, no TypeScript), React 19, Vite with `@vitejs/plugin-react`. No router, no state library, no backend, no persistence: data resets on reload.
 - `src/main.jsx` mounts `<App />` in `StrictMode`.
-- `src/App.jsx` holds the whole app in a single component:
-  - The transaction list lives in `useState`, seeded with hard-coded sample data.
-  - Form fields and filters each have their own `useState`.
-  - Totals (income, expenses, balance) and the filtered list are computed inline on every render.
-  - The category list is defined inline and shared by the form and the filter dropdowns.
-- Styles: `src/index.css` (global) and `src/App.css` (component), plain CSS with class names.
+
+### Components and data flow
+
+`App` is the single source of truth. It owns the `transactions` array, seeded with hard-coded sample data in `useState`. Children get data through props and send changes back up through callbacks; there is no context or shared store.
+
+```
+App  (transactions state, categories constant, handleAdd)
+├── Summary          props: transactions
+├── TransactionForm  props: categories, onAdd
+└── TransactionList  props: transactions, categories
+```
+
+- `Summary.jsx` derives the income, expense, and balance totals from `transactions` on each render and shows them as three cards. Nothing derived is stored in state.
+- `TransactionForm.jsx` owns its field state (description, amount, type, category). On submit it checks that the fields aren't empty, builds the full transaction object (including `id` and `date`), calls `onAdd`, and resets itself.
+- `TransactionList.jsx` owns its filter state (type and category, each defaulting to `"all"`) and renders the filtered table. Filter state is local, so the summary totals always reflect all transactions, not just the filtered rows.
+- `categories` is a module-level constant in `App.jsx`, passed to both the form and the list dropdowns. Add new categories there.
+- `handleAdd` in `App` uses a functional update (`setTransactions(prev => ...)`). New state-changing operations, such as delete or edit, should follow the same pattern: a handler in `App` passed down as a callback prop.
+
+### Transaction shape
+
+```js
+{ id: number, description: string, amount: number, type: "income" | "expense", category: string, date: "YYYY-MM-DD" }
+```
+
+`amount` must be a **number**. Totals use `reduce` with `+`, so string amounts get concatenated instead of added. Form input is converted with `Number(amount)`. `id` comes from `Date.now()`.
+
+### Conventions
+
+- One component per file in `src/` (flat, no subfolders), with a default export and a `.jsx` extension. Imports include the extension (`'./Summary.jsx'`).
+- Styles: `src/index.css` (global) and `src/App.css` (all component styles, plain CSS class names such as `.summary-card`, `.income-amount`, `.expense-amount`). Child components don't import their own CSS.
 
 ## Known issues (intentional, part of the course)
 
