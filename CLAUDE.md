@@ -28,17 +28,17 @@ There is no test framework set up yet.
 `App` is the single source of truth. It owns the `transactions` array, seeded with hard-coded sample data in `useState`. Children get data through props and send changes back up through callbacks; there is no context or shared store.
 
 ```
-App  (transactions state, categories constant, handleAdd)
+App  (transactions state, categories constant, handleAdd, handleDelete)
 ├── Summary          props: transactions
 ├── TransactionForm  props: categories, onAdd
-└── TransactionList  props: transactions, categories
+└── TransactionList  props: transactions, categories, onDelete
 ```
 
 - `Summary.jsx` derives the income, expense, and balance totals from `transactions` on each render and shows them as three cards. Nothing derived is stored in state.
 - `TransactionForm.jsx` owns its field state (description, amount, type, category). On submit it checks that the fields aren't empty, builds the full transaction object (including `id` and `date`), calls `onAdd`, and resets itself.
-- `TransactionList.jsx` owns its filter state (type and category, each defaulting to `"all"`) and renders the filtered table. Filter state is local, so the summary totals always reflect all transactions, not just the filtered rows.
+- `TransactionList.jsx` owns its filter state (type and category, each defaulting to `"all"`) and renders the filtered table. Filter state is local, so the summary totals always reflect all transactions, not just the filtered rows. Each row has a Delete button that asks for confirmation with `window.confirm` and then calls `onDelete(id)`. The confirmation lives in the list; `App.handleDelete` only updates state.
 - `categories` is a module-level constant in `App.jsx`, passed to both the form and the list dropdowns. Add new categories there.
-- `handleAdd` in `App` uses a functional update (`setTransactions(prev => ...)`). New state-changing operations, such as delete or edit, should follow the same pattern: a handler in `App` passed down as a callback prop.
+- `handleAdd` and `handleDelete` in `App` use functional updates (`setTransactions(prev => ...)`). New state-changing operations, such as edit, should follow the same pattern: a handler in `App` passed down as a callback prop.
 
 ### Transaction shape
 
@@ -56,7 +56,7 @@ App  (transactions state, categories constant, handleAdd)
 ## Known issues (intentional, part of the course)
 
 - The seed entry "Freelance Work" has `type: "expense"` but `category: "salary"`, which looks like it should be income.
-- There's no delete or edit for transactions.
+- There's no way to edit a transaction.
 
 ## Lint notes
 
