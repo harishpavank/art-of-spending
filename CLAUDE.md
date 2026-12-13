@@ -30,11 +30,13 @@ There is no test framework set up yet.
 ```
 App  (transactions state, categories constant, handleAdd, handleDelete)
 ├── Summary          props: transactions
+├── SpendingChart    props: transactions
 ├── TransactionForm  props: categories, onAdd
 └── TransactionList  props: transactions, categories, onDelete
 ```
 
 - `Summary.jsx` derives the income, expense, and balance totals from `transactions` on each render and shows them as three cards. Nothing derived is stored in state.
+- `SpendingChart.jsx` sums expenses per category on each render and draws a sorted horizontal Recharts `BarChart` (Recharts 3, using the `responsive` prop rather than `ResponsiveContainer`).
 - `TransactionForm.jsx` owns its field state (description, amount, type, category). On submit it checks that the fields aren't empty, builds the full transaction object (including `id` and `date`), calls `onAdd`, and resets itself.
 - `TransactionList.jsx` owns its filter state (type and category, each defaulting to `"all"`) and renders the filtered table. Filter state is local, so the summary totals always reflect all transactions, not just the filtered rows. Each row has a Delete button that asks for confirmation with `window.confirm` and then calls `onDelete(id)`. The confirmation lives in the list; `App.handleDelete` only updates state.
 - `categories` is a module-level constant in `App.jsx`, passed to both the form and the list dropdowns. Add new categories there.
